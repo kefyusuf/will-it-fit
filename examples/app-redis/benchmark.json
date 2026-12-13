@@ -1,0 +1,11 @@
+{
+  "compose_file": "compose.yaml",
+  "service": "app",
+  "service_weights": {"app": 1, "data": 1},
+  "probe_service": "probe",
+  "budgets_mib": [512, 1024],
+  "ready": ["curl", "--fail", "--silent", "--max-time", "3", "http://app:8080/ready"],
+  "workload": ["curl", "--fail", "--silent", "--max-time", "20", "-X", "POST", "http://app:8080/import"],
+  "verify": ["curl", "--fail", "--silent", "--max-time", "3", "http://app:8080/receipt"],
+  "timeout_seconds": 35
+}

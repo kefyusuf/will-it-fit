@@ -1,0 +1,15 @@
+services:
+  app:
+    image: will-it-fit-app-redis:local
+    build: .
+    depends_on:
+      - data
+  data:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    volumes:
+      - state:/data
+  probe:
+    image: curlimages/curl:8.17.0
+volumes:
+  state:

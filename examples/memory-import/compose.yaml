@@ -1,0 +1,9 @@
+services:
+  importer:
+    build: .
+    image: will-it-fit-memory-import:local
+    network_mode: none
+    volumes:
+      - state:/state
+volumes:
+  state:

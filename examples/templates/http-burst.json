@@ -1,0 +1,24 @@
+{
+  "compose_file": "../memory-import/compose.yaml",
+  "service": "importer",
+  "budgets_mib": [
+    512,
+    1024
+  ],
+  "ready": [
+    "python",
+    "/app/app.py",
+    "ready"
+  ],
+  "workload": [
+    "python",
+    "-c",
+    "from concurrent.futures import ThreadPoolExecutor\nfrom pathlib import Path\nfrom urllib.request import urlopen\n\ndef request(_):\n    with urlopen('http://127.0.0.1:8080/ready', timeout=5) as response:\n        return response.status\n\nwith ThreadPoolExecutor(max_workers=4) as workers:\n    statuses = list(workers.map(request, range(16)))\nif statuses != [200] * 16:\n    raise SystemExit(1)\nPath('/state/probe.txt').write_text('example-v1')\n"
+  ],
+  "verify": [
+    "python",
+    "-c",
+    "from pathlib import Path; raise SystemExit(Path('/state/probe.txt').read_text() != 'example-v1')"
+  ],
+  "timeout_seconds": 30
+}

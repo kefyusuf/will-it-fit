@@ -1,0 +1,25 @@
+{
+  "compose_file": "../memory-import/compose.yaml",
+  "service": "importer",
+  "budgets_mib": [
+    512,
+    1024,
+    2048
+  ],
+  "ready": [
+    "python",
+    "/app/app.py",
+    "ready"
+  ],
+  "workload": [
+    "python",
+    "/app/app.py",
+    "import"
+  ],
+  "verify": [
+    "python",
+    "/app/app.py",
+    "verify"
+  ],
+  "timeout_seconds": 30
+}

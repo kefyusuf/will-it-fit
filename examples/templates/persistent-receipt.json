@@ -1,0 +1,24 @@
+{
+  "compose_file": "../memory-import/compose.yaml",
+  "service": "importer",
+  "budgets_mib": [
+    512,
+    1024
+  ],
+  "ready": [
+    "python",
+    "/app/app.py",
+    "ready"
+  ],
+  "workload": [
+    "python",
+    "-c",
+    "from pathlib import Path; Path('/state/probe.txt').write_text('example-v1')"
+  ],
+  "verify": [
+    "python",
+    "-c",
+    "from pathlib import Path; raise SystemExit(Path('/state/probe.txt').read_text() != 'example-v1')"
+  ],
+  "timeout_seconds": 30
+}

@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Build the synthetic importer
+        run: docker compose -f examples/memory-import/compose.yaml build
+      - name: Verify the real Docker memory matrix
+        shell: bash
+        run: |
+          code=0
+          python3 -m will_it_fit run examples/memory-import/benchmark.json --json > report.json || code=$?
+          cat report.json
+          test "$code" -eq 1
+          python3 tests/assert_demo.py report.json
+      - name: Verify recreation and child-process OOM regressions
+        run: python3 tests/docker_regressions.py
+      - name: Install the CLI and validate probe templates
+        shell: bash
+        run: |
+          export PIPX_BIN_DIR="$RUNNER_TEMP/will-it-fit-bin"
+          export PIPX_HOME="$RUNNER_TEMP/will-it-fit-pipx"
+          pipx install .
+          for fixture in examples/templates/*.json; do
+            "$PIPX_BIN_DIR/will-it-fit" validate "$fixture"
+          done
+      - name: Build the stack fixture
+        run: |
+          docker compose -f examples/app-redis/compose.yaml pull data probe
+          docker compose -f examples/app-redis/compose.yaml build app
+      - name: Verify split-budget stack and external probes
+        run: |
+          code=0
+          python3 -m will_it_fit run examples/app-redis/benchmark.json --json > stack-report.json || code=$?
+          cat stack-report.json
+          test "$code" -eq 1
+          python3 tests/assert_stack.py stack-report.json

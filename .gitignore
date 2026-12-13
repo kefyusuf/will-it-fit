@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.coverage
+dist/
+build/
+*.egg-info/
+report.json
+.env
+.env.*
+!.env.example
+
+stack-report.json
