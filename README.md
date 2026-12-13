@@ -19,8 +19,8 @@ docker info --format '{{.CgroupVersion}}'
 Clone the repository, then build and run the single-service demo. No Python packages are required:
 
 ```sh
-git clone https://github.com/kefyusuf/will-it-fit-release.git
-cd will-it-fit-release
+git clone https://github.com/kefyusuf/will-it-fit.git
+cd will-it-fit
 docker compose -f examples/memory-import/compose.yaml build
 python3 -m will_it_fit run examples/memory-import/benchmark.json
 ```
@@ -37,7 +37,7 @@ pipx install .
 
 ## Measured example: HTTP app + Redis
 
-The [Docker benchmark in CI](https://github.com/kefyusuf/will-it-fit-release/actions/workflows/ci.yml) used a distroless Python app, Redis and a separate curl container:
+The [Docker benchmark in CI](https://github.com/kefyusuf/will-it-fit/actions/workflows/ci.yml) used a distroless Python app, Redis and a separate curl container:
 
 | Budget for both services | Per-service limit | Observed result |
 | --- | --- | --- |
